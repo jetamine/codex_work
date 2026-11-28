@@ -1,0 +1,24 @@
+name: ThreeOfUs
+options:
+  bundleIdPrefix: com.yongjun
+  deploymentTarget:
+    iOS: '16.0'
+settings:
+  base:
+    SWIFT_VERSION: '5.9'
+    TARGETED_DEVICE_FAMILY: '1'
+    INFOPLIST_KEY_UILaunchScreen_Generation: YES
+    INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+    ASSETCATALOG_COMPILER_APPICON_NAME: ''
+targets:
+  ThreeOfUs:
+    type: application
+    platform: iOS
+    sources: [ThreeOfUs]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.yongjun.threeofus
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: 三人同行
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        CODE_SIGN_STYLE: Automatic

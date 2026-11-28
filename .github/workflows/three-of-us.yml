@@ -1,0 +1,32 @@
+name: Build ThreeOfUs unsigned IPA
+on:
+  push:
+    paths:
+      - 'three-of-us/**'
+      - '.github/workflows/three-of-us.yml'
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare Xcode project
+        run: |
+          brew install xcodegen
+          cd three-of-us
+          xcodegen generate
+      - name: Build for iPhone
+        run: |
+          cd three-of-us
+          xcodebuild -project ThreeOfUs.xcodeproj -scheme ThreeOfUs -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p three-of-us/build/package/Payload
+          cp -R three-of-us/build/DerivedData/Build/Products/Release-iphoneos/ThreeOfUs.app three-of-us/build/package/Payload/
+          cd three-of-us/build/package
+          zip -qr ../ThreeOfUs-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ThreeOfUs-unsigned-IPA
+          path: three-of-us/build/ThreeOfUs-unsigned.ipa
+          if-no-files-found: error
