@@ -19,6 +19,22 @@ jobs:
         run: |
           cd three-of-us
           xcodebuild -project ThreeOfUs.xcodeproj -scheme ThreeOfUs -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+      - name: Match the working PodsStats package layout
+        run: |
+          python3 - <<'PYCODE'
+          import glob, os, plistlib
+          app = 'three-of-us/build/DerivedData/Build/Products/Release-iphoneos/ThreeOfUs.app'
+          for path in glob.glob(app + '/AppIcon*.png'):
+              os.remove(path)
+          path = app + '/Info.plist'
+          with open(path, 'rb') as f:
+              info = plistlib.load(f)
+          info['CFBundleIcons'] = {'CFBundlePrimaryIcon': {'CFBundleIconName': 'AppIcon'}}
+          info['CFBundleIcons~ipad'] = {'CFBundlePrimaryIcon': {'CFBundleIconName': 'AppIcon'}}
+          info['UILaunchScreen'] = {}
+          with open(path, 'wb') as f:
+              plistlib.dump(info, f, fmt=plistlib.FMT_BINARY)
+          PYCODE
       - name: Add ad hoc code signature for re-signing tools
         run: |
           codesign --force --sign - --timestamp=none three-of-us/build/DerivedData/Build/Products/Release-iphoneos/ThreeOfUs.app
